@@ -47,6 +47,12 @@ const GitProfile = ({ config }: { config: Config }) => {
 
   const getGithubProjects = useCallback(
     async (publicRepoCount: number): Promise<GithubProject[]> => {
+      const commonHeaders = {
+        'Content-Type': 'application/vnd.github.v3+json',
+        ...(sanitizedConfig.github.token
+          ? { Authorization: `Bearer ${sanitizedConfig.github.token}` }
+          : {}),
+      };
       if (sanitizedConfig.projects.github.mode === 'automatic') {
         if (publicRepoCount === 0) {
           return [];
@@ -61,7 +67,7 @@ const GitProfile = ({ config }: { config: Config }) => {
         const url = `https://api.github.com/search/repositories?q=${query}&sort=${sanitizedConfig.projects.github.automatic.sortBy}&per_page=${sanitizedConfig.projects.github.automatic.limit}&type=Repositories`;
 
         const repoResponse = await axios.get(url, {
-          headers: { 'Content-Type': 'application/vnd.github.v3+json' },
+          headers: commonHeaders,
         });
         const repoData = repoResponse.data;
 
@@ -77,7 +83,7 @@ const GitProfile = ({ config }: { config: Config }) => {
         const url = `https://api.github.com/search/repositories?q=${repos}+fork:true&type=Repositories`;
 
         const repoResponse = await axios.get(url, {
-          headers: { 'Content-Type': 'application/vnd.github.v3+json' },
+          headers: commonHeaders,
         });
         const repoData = repoResponse.data;
 
@@ -101,6 +107,13 @@ const GitProfile = ({ config }: { config: Config }) => {
 
       const response = await axios.get(
         `https://api.github.com/users/${sanitizedConfig.github.username}`,
+        {
+          headers: {
+            ...(sanitizedConfig.github.token
+              ? { Authorization: `Bearer ${sanitizedConfig.github.token}` }
+              : {}),
+          },
+        },
       );
       const data = response.data;
 
@@ -239,6 +252,16 @@ const GitProfile = ({ config }: { config: Config }) => {
               </div>
               <div className="lg:col-span-2 col-span-1">
                 <div className="grid grid-cols-1 gap-6">
+                  {sanitizedConfig.projects.external.projects.length !== 0 && (
+                    <ExternalProjectCard
+                      loading={loading}
+                      header={sanitizedConfig.projects.external.header}
+                      externalProjects={
+                        sanitizedConfig.projects.external.projects
+                      }
+                      googleAnalyticId={sanitizedConfig.googleAnalytics.id}
+                    />
+                  )}
                   {sanitizedConfig.projects.github.display && (
                     <GithubProjectCard
                       header={sanitizedConfig.projects.github.header}
@@ -252,16 +275,6 @@ const GitProfile = ({ config }: { config: Config }) => {
                     <PublicationCard
                       loading={loading}
                       publications={sanitizedConfig.publications}
-                    />
-                  )}
-                  {sanitizedConfig.projects.external.projects.length !== 0 && (
-                    <ExternalProjectCard
-                      loading={loading}
-                      header={sanitizedConfig.projects.external.header}
-                      externalProjects={
-                        sanitizedConfig.projects.external.projects
-                      }
-                      googleAnalyticId={sanitizedConfig.googleAnalytics.id}
                     />
                   )}
                   {sanitizedConfig.blog.display && (

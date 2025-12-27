@@ -31,6 +31,7 @@ export const getSanitizedConfig = (
     return {
       github: {
         username: config.github.username,
+        token: config.github.token,
       },
       projects: {
         github: {

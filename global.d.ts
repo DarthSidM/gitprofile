@@ -3,6 +3,11 @@ interface Github {
    * GitHub org/user name
    */
   username: string;
+
+  /**
+   * Optional GitHub Personal Access Token to increase API rate limit
+   */
+  token?: string;
 }
 
 interface GitHubProjects {

@@ -1,5 +1,6 @@
 export interface SanitizedGithub {
   username: string;
+  token?: string;
 }
 
 export interface SanitizedGitHubProjects {
